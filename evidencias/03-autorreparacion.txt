@@ -1,0 +1,26 @@
+$ kubectl -n grafana get pods -l app=grafana
+NAME                      READY   STATUS    RESTARTS   AGE
+grafana-d9df7bd86-mk59s   1/1     Running   0          17s
+grafana-d9df7bd86-n2zwh   1/1     Running   0          17s
+grafana-d9df7bd86-qcl7q   1/1     Running   0          17s
+
+$ POD=$(kubectl -n grafana get pods -l app=grafana -o name | head -1); echo Eliminando $POD; kubectl -n grafana delete $POD --wait=false
+Eliminando pod/grafana-d9df7bd86-mk59s
+pod "grafana-d9df7bd86-mk59s" deleted from grafana namespace
+
+$ sleep 4; kubectl -n grafana get pods -l app=grafana
+NAME                      READY   STATUS    RESTARTS   AGE
+grafana-d9df7bd86-8w59z   0/1     Running   0          4s
+grafana-d9df7bd86-n2zwh   1/1     Running   0          21s
+grafana-d9df7bd86-qcl7q   1/1     Running   0          21s
+
+$ kubectl -n grafana rollout status deployment/grafana --timeout=300s
+Waiting for deployment "grafana" rollout to finish: 2 of 3 updated replicas are available...
+deployment "grafana" successfully rolled out
+
+$ kubectl -n grafana get pods -l app=grafana
+NAME                      READY   STATUS    RESTARTS   AGE
+grafana-d9df7bd86-8w59z   1/1     Running   0          14s
+grafana-d9df7bd86-n2zwh   1/1     Running   0          31s
+grafana-d9df7bd86-qcl7q   1/1     Running   0          31s
+

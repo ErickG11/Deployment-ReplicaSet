@@ -1,0 +1,27 @@
+$ kubectl apply -f k8s/namespace.yaml
+namespace/grafana created
+
+$ kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml
+deployment.apps/grafana created
+service/grafana created
+
+$ kubectl -n grafana rollout status deployment/grafana --timeout=300s
+Waiting for deployment "grafana" rollout to finish: 0 of 3 updated replicas are available...
+Waiting for deployment "grafana" rollout to finish: 1 of 3 updated replicas are available...
+Waiting for deployment "grafana" rollout to finish: 2 of 3 updated replicas are available...
+deployment "grafana" successfully rolled out
+
+$ kubectl -n grafana get deployment
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+grafana   3/3     3            3           17s
+
+$ kubectl -n grafana get replicaset -o wide
+NAME                DESIRED   CURRENT   READY   AGE   CONTAINERS   IMAGES                   SELECTOR
+grafana-d9df7bd86   3         3         3       17s   grafana      grafana/grafana:11.3.0   app=grafana,pod-template-hash=d9df7bd86
+
+$ kubectl -n grafana get pods -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE                 NOMINATED NODE   READINESS GATES
+grafana-d9df7bd86-mk59s   1/1     Running   0          17s   10.244.0.7   demo-control-plane   <none>           <none>
+grafana-d9df7bd86-n2zwh   1/1     Running   0          17s   10.244.0.5   demo-control-plane   <none>           <none>
+grafana-d9df7bd86-qcl7q   1/1     Running   0          17s   10.244.0.6   demo-control-plane   <none>           <none>
+

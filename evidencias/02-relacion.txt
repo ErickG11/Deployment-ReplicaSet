@@ -1,0 +1,46 @@
+$ kubectl -n grafana describe deployment grafana | sed -n '1,22p'
+Name:                   grafana
+Namespace:              grafana
+CreationTimestamp:      Wed, 16 Dec 2026 23:48:30 +0000
+Labels:                 app=grafana
+Annotations:            deployment.kubernetes.io/revision: 1
+                        kubernetes.io/change-cause: Despliegue inicial con Grafana 11.3.0
+Selector:               app=grafana
+Replicas:               3 desired | 3 updated | 3 total | 3 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  0 max unavailable, 1 max surge
+Pod Template:
+  Labels:  app=grafana
+  Containers:
+   grafana:
+    Image:      grafana/grafana:11.3.0
+    Port:       3000/TCP (http)
+    Host Port:  0/TCP (http)
+    Limits:
+      cpu:     500m
+      memory:  512Mi
+    Requests:
+
+$ kubectl -n grafana describe replicaset -l app=grafana | sed -n '1,14p'
+Name:           grafana-d9df7bd86
+Namespace:      grafana
+Selector:       app=grafana,pod-template-hash=d9df7bd86
+Labels:         app=grafana
+                pod-template-hash=d9df7bd86
+Annotations:    deployment.kubernetes.io/desired-replicas: 3
+                deployment.kubernetes.io/max-replicas: 4
+                deployment.kubernetes.io/revision: 1
+                kubernetes.io/change-cause: Despliegue inicial con Grafana 11.3.0
+Controlled By:  Deployment/grafana
+Replicas:       3 current / 3 desired
+Pods Status:    3 Running / 0 Waiting / 0 Succeeded / 0 Failed
+Pod Template:
+  Labels:  app=grafana
+
+$ kubectl -n grafana get pods -l app=grafana -o custom-columns=POD:.metadata.name,CONTROLADO_POR:.metadata.ownerReferences[0].name
+POD                       CONTROLADO_POR
+grafana-d9df7bd86-mk59s   grafana-d9df7bd86
+grafana-d9df7bd86-n2zwh   grafana-d9df7bd86
+grafana-d9df7bd86-qcl7q   grafana-d9df7bd86
+

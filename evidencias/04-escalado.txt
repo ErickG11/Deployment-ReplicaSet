@@ -1,0 +1,39 @@
+$ kubectl -n grafana scale deployment/grafana --replicas=5
+deployment.apps/grafana scaled
+
+$ kubectl -n grafana rollout status deployment/grafana --timeout=300s
+Waiting for deployment "grafana" rollout to finish: 3 of 5 updated replicas are available...
+Waiting for deployment "grafana" rollout to finish: 4 of 5 updated replicas are available...
+deployment "grafana" successfully rolled out
+
+$ kubectl -n grafana get deployment,replicaset
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana   5/5     5            5           43s
+
+NAME                                DESIRED   CURRENT   READY   AGE
+replicaset.apps/grafana-d9df7bd86   5         5         5       43s
+
+$ kubectl -n grafana get pods -l app=grafana
+NAME                      READY   STATUS    RESTARTS   AGE
+grafana-d9df7bd86-66fmm   1/1     Running   0          12s
+grafana-d9df7bd86-8w59z   1/1     Running   0          26s
+grafana-d9df7bd86-n2zwh   1/1     Running   0          43s
+grafana-d9df7bd86-qcl7q   1/1     Running   0          43s
+grafana-d9df7bd86-w2qrh   1/1     Running   0          12s
+
+$ kubectl -n grafana scale deployment/grafana --replicas=3
+deployment.apps/grafana scaled
+
+$ sleep 8; kubectl -n grafana get deployment,replicaset
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana   3/3     3            3           51s
+
+NAME                                DESIRED   CURRENT   READY   AGE
+replicaset.apps/grafana-d9df7bd86   3         3         3       51s
+
+$ kubectl -n grafana get pods -l app=grafana
+NAME                      READY   STATUS    RESTARTS   AGE
+grafana-d9df7bd86-8w59z   1/1     Running   0          34s
+grafana-d9df7bd86-n2zwh   1/1     Running   0          51s
+grafana-d9df7bd86-qcl7q   1/1     Running   0          51s
+
