@@ -1,0 +1,35 @@
+$ kubectl -n grafana get service grafana -o wide
+NAME      TYPE       CLUSTER-IP    EXTERNAL-IP   PORT(S)          AGE    SELECTOR
+grafana   NodePort   10.96.6.105   <none>        3000:30300/TCP   2m2s   app=grafana
+
+$ kubectl -n grafana get endpoints grafana
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+NAME      ENDPOINTS                                            AGE
+grafana   10.244.0.11:3000,10.244.0.12:3000,10.244.0.13:3000   2m2s
+
+$ kubectl -n grafana describe service grafana | sed -n '1,18p'
+Name:                     grafana
+Namespace:                grafana
+Labels:                   app=grafana
+Annotations:              <none>
+Selector:                 app=grafana
+Type:                     NodePort
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.96.6.105
+IPs:                      10.96.6.105
+Port:                     http  3000/TCP
+TargetPort:               http/TCP
+NodePort:                 http  30300/TCP
+Endpoints:                10.244.0.11:3000,10.244.0.12:3000,10.244.0.13:3000 + 0 more...
+Session Affinity:         None
+External Traffic Policy:  Cluster
+Internal Traffic Policy:  Cluster
+Events:                   <none>
+
+$ curl -s http://localhost:30300/api/health
+{
+  "database": "ok",
+  "version": "11.4.0",
+  "commit": "b58701869e1a11b696010a6f28bd96b68a2cf0d0"
+}

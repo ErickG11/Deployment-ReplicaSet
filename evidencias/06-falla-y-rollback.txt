@@ -1,0 +1,60 @@
+$ kubectl -n grafana set image deployment/grafana grafana=grafana/grafana:99.99.99
+deployment.apps/grafana image updated
+
+$ kubectl -n grafana annotate deployment/grafana kubernetes.io/change-cause='Imagen inexistente 99.99.99' --overwrite
+deployment.apps/grafana annotated
+
+$ sleep 30; kubectl -n grafana get pods -l app=grafana
+NAME                       READY   STATUS         RESTARTS   AGE
+grafana-6845f4565-f49mc    0/1     ErrImagePull   0          30s
+grafana-787cb5ff97-5qp28   1/1     Running        0          70s
+grafana-787cb5ff97-cphk7   1/1     Running        0          55s
+grafana-787cb5ff97-qtgsq   1/1     Running        0          42s
+
+$ kubectl -n grafana get deployment,replicaset
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana   3/3     1            3           2m1s
+
+NAME                                 DESIRED   CURRENT   READY   AGE
+replicaset.apps/grafana-6845f4565    1         1         0       30s
+replicaset.apps/grafana-787cb5ff97   3         3         3       70s
+replicaset.apps/grafana-d9df7bd86    0         0         0       2m1s
+
+$ kubectl -n grafana rollout history deployment/grafana
+deployment.apps/grafana 
+REVISION  CHANGE-CAUSE
+1         Despliegue inicial con Grafana 11.3.0
+2         Actualizacion a Grafana 11.4.0
+3         Imagen inexistente 99.99.99
+
+
+$ kubectl -n grafana rollout undo deployment/grafana
+deployment.apps/grafana rolled back
+
+$ kubectl -n grafana rollout status deployment/grafana --timeout=300s
+deployment "grafana" successfully rolled out
+
+$ kubectl -n grafana get deployment,replicaset
+NAME                      READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/grafana   3/3     3            3           2m1s
+
+NAME                                 DESIRED   CURRENT   READY   AGE
+replicaset.apps/grafana-6845f4565    0         0         0       30s
+replicaset.apps/grafana-787cb5ff97   3         3         3       70s
+replicaset.apps/grafana-d9df7bd86    0         0         0       2m1s
+
+$ kubectl -n grafana get pods -l app=grafana
+NAME                       READY   STATUS        RESTARTS   AGE
+grafana-6845f4565-f49mc    0/1     Terminating   0          31s
+grafana-787cb5ff97-5qp28   1/1     Running       0          71s
+grafana-787cb5ff97-cphk7   1/1     Running       0          56s
+grafana-787cb5ff97-qtgsq   1/1     Running       0          43s
+
+$ kubectl -n grafana rollout history deployment/grafana
+deployment.apps/grafana 
+REVISION  CHANGE-CAUSE
+1         Despliegue inicial con Grafana 11.3.0
+3         Imagen inexistente 99.99.99
+4         Actualizacion a Grafana 11.4.0
+
+
