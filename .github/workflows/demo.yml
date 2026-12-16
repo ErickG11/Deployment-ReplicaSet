@@ -1,0 +1,27 @@
+name: demo
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: demo
+          config: kind-config.yaml
+      - name: Ejecutar escenarios
+        run: bash scripts/demo.sh
+      - name: Capturas
+        run: |
+          pip install pillow playwright
+          python -m playwright install --with-deps chromium
+          python scripts/render.py
+          python scripts/captura_web.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evidencias
+          path: evidencias/
